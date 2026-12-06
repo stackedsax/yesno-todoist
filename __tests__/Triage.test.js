@@ -1014,6 +1014,22 @@ describe('TriageUI.html', () => {
     expect(script).toContain('new ResizeObserver(queueFit)');
   });
 
+  test('touch: swipe right accepts, left dismisses; legend hidden; two-line titles on phones; Undo in the toast', () => {
+    expect(script).toContain('function attachSwipe(r,item)');
+    expect(script).toContain('if(isTouch())attachSwipe(r,v[idx])');
+    expect(script).toContain('act(right?"accept":"dismiss",s.item)');
+    expect(script).toContain('var SWIPE_MIN=72');
+    expect(script).toContain('{passive:false}');
+    // The gesture locks to one axis so vertical scrolling is not hijacked.
+    expect(script).toContain('sw.dir=Math.abs(dx)>Math.abs(dy)?"h":"v"');
+    expect(script).toContain('function act(a,only)');
+    expect(script).toContain('b.textContent="Undo"');
+    expect(html).toContain('@media (max-width:640px),(hover:none){.legend{display:none}}');
+    expect(html).toContain('-webkit-line-clamp:2');
+    expect(html).toContain('.row input{display:none}');
+    expect(html).toContain('touch-action:pan-y');
+  });
+
   test('both themes via prefers-color-scheme tokens; phone layout', () => {
     expect(html).toMatch(/@media \(prefers-color-scheme: dark\)/);
     expect(html).toMatch(/--bg:#111318/);
