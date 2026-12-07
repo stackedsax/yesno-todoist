@@ -66,7 +66,12 @@ const Triage = {
     return HtmlService.createTemplateFromFile('TriageUI').evaluate()
       .setTitle('Todo Triage')
       .setFaviconUrl(Triage.FAVICON_URL)
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      // Lets Safari's "Add to Home Screen" (and Android's "Add to Home screen") open the page as a
+      // full-screen app without browser chrome. These are the only web-app tags Apps Script allows on
+      // its host page; a manifest or apple-touch-icon can't be added, so iOS draws its own icon.
+      .addMetaTag('apple-mobile-web-app-capable', 'yes')
+      .addMetaTag('mobile-web-app-capable', 'yes');
   },
 
   // ------------------------------------------------------------------ list

@@ -163,13 +163,16 @@ const machine = desc => JSON.parse((desc.match(MACHINE_RE) || [])[1] || 'null');
 // ------------------------------------------------------------------ doGet
 
 describe('doGet', () => {
-  test('serves TriageUI with title and viewport meta', () => {
+  test('serves TriageUI with title, viewport and home-screen web app meta tags', () => {
     const { ctx } = setup();
     const out = ctx.doGet({ parameter: {} });
     expect(ctx.HtmlService.createTemplateFromFile).toHaveBeenCalledWith('TriageUI');
     expect(out.__title).toBe('Todo Triage');
     expect(out.setFaviconUrl).toHaveBeenCalledWith('https://raw.githubusercontent.com/stackedsax/yesno-todoist/master/docs/assets/favicon.png');
     expect(out.__meta.viewport).toBe('width=device-width, initial-scale=1');
+    // Home-screen web app on iPhone/iPad and Android: full screen, no browser chrome.
+    expect(out.__meta['apple-mobile-web-app-capable']).toBe('yes');
+    expect(out.__meta['mobile-web-app-capable']).toBe('yes');
     expect(out.getContent()).toContain('google.script.run');
   });
 });

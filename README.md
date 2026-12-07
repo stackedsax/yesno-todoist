@@ -171,6 +171,8 @@ Select **`installTriggers`** › **Run**. You can run it as often as you like. E
 
 Open the `/exec` URL. It shows pending suggestions with their source, the quote they came from, the reason they were suggested, the suggested project and section, and any possible duplicate. Changes appear on screen straight away and roll back with an error toast if the server call fails. On a phone, swipe a row right to accept it or left to dismiss it (the toast has an Undo button), or tap it to open its details and use the buttons; the keyboard legend is hidden on touch devices.
 
+**On an iPhone or iPad** you can keep it on the home screen like an app: open the `/exec` (or short) URL in Safari, tap Share, then **Add to Home Screen**. It opens full screen without the browser bars. The first launch asks you to sign in to Google again, because home-screen web apps keep their own cookies apart from Safari; after that it stays signed in. Apps Script's host page cannot carry an app icon or a web manifest, so iOS draws the icon itself. Android Chrome offers the same from its menu (**Add to Home screen**).
+
 The list is in time order by default: when the meeting, email or message happened, oldest first. The **Sort** picker groups it by origin (the meeting, sender or channel), by section/project, by source or by due date, with group headings and time order inside each group. **Uncertain last** moves low-confidence and possible-duplicate suggestions below a "Needs a look" divider whatever the sort. Both choices are remembered in the browser.
 
 | Key | Action |
