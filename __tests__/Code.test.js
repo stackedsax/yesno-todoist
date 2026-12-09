@@ -69,7 +69,8 @@ describe('Code.js — starred Gmail -> Todoist', () => {
       expect(desc.startsWith('[View original email](https://mail.google.com/mail/?authuser=alex@alexscammon.com#all/msg123)\n\n')).toBe(true);
       expect(desc).toContain('could you send the deck over to Jon');
       const lines = desc.split('\n');
-      expect(lines[lines.length - 1]).toBe('<!-- ta:{"key":"gmail-star:msg123"} -->');
+      expect(lines[lines.length - 1]).toBe(ctx.Todoist.machineLine({ key: 'gmail-star:msg123' }));
+      expect(lines[lines.length - 1]).toMatch(/^\[yesno\]\(https:\/\/yesno\.insightsoftmax\.com\/#ta=[^)]+\)$/);
       expect(ctx.Todoist.parseMachineLine(desc)).toEqual({ key: 'gmail-star:msg123' });
       expect(thread.__messages[0].unstar).toHaveBeenCalled();
       expect(state.created).toHaveLength(1);
@@ -128,6 +129,19 @@ describe('Code.js — starred Gmail -> Todoist', () => {
       expect(posts(m)[0].json.description).toContain('#all/b');
     });
 
+    test('a plain body that is really HTML is converted to text (no doctype, styles or tags in the task)', () => {
+      const { ctx, m } = setup();
+      const plain = '<!DOCTYPE html> <html> <head lang="en"> <meta charset="utf-8"> <style> .preheader { display: none !important; } </style></head>' +
+        '<body><div class="preheader">Preview text</div><p>Hi Alex,</p><p>Can you <a href="https://x.test/doc">forward the doc</a> to Sam?</p></body></html>';
+      m.GmailApp.__addThreads([starred('h2', 'Doc request', plain)]);
+      ctx.createTaskFromStarred();
+      const desc = posts(m)[0].json.description;
+      expect(desc).not.toMatch(/<[a-z!/]/i);
+      expect(desc).not.toContain('preheader');
+      expect(desc).toContain('Hi Alex,\nCan you forward the doc to Sam?');
+      expect(ctx.Todoist.parseMachineLine(desc)).toEqual({ key: 'gmail-star:h2' });
+    });
+
     test('falls back to HTML body, uses (no subject), and a plain link without authuser when the user email is unknown', () => {
       const { ctx, m } = setup();
       m.Session.getEffectiveUser().getEmail.mockReturnValue('');
@@ -146,7 +160,7 @@ describe('Code.js — starred Gmail -> Todoist', () => {
       const desc = posts(m)[0].json.description;
       expect(desc.length).toBeLessThan(8300);
       expect(desc).toContain('…');
-      expect(desc.split('\n').pop()).toBe('<!-- ta:{"key":"gmail-star:big"} -->');
+      expect(desc.split('\n').pop()).toBe(ctx.Todoist.machineLine({ key: 'gmail-star:big' }));
     });
 
     test('writes a run log row when something was seen', () => {

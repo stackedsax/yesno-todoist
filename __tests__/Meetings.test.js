@@ -245,7 +245,7 @@ describe('runMeetings — decisions', () => {
       '[Open in Granola](https://notes.granola.ai/d/not_sync0924)',
       'Attendees: Miro Knejp, Mihailo Marinkovic',
       '> I will send the design doc to Miro by Friday.',
-      '<!-- ta:{"key":"granola:not_sync0924","q":"' + qid + '"} -->'
+      '<!-- ta:{"key":"granola:not_sync0924","q":"' + qid + '"} -->' // this file mocks Todoist.withMachineLine
     ].join('\n'));
     const l = ledger(ctx, 'granola:not_sync0924');
     expect(l.outcome).toBe('tasks');
@@ -949,7 +949,7 @@ describe('formatting helpers', () => {
     expect(lines[2]).toBe('Attendees: Person 0, Person 1, Person 2, Person 3, Person 4, Person 5, Person 6, Person 7 +3 more');
     expect(lines[3]).toBe('> line one');
     expect(lines[4]).toBe('> line two');
-    expect(lines[5]).toBe('<!-- ta:{"key":"granola:not_sync0924"} -->');
+    expect(lines[5]).toBe('<!-- ta:{"key":"granola:not_sync0924"} -->'); // mocked withMachineLine
   });
 
   test('description omits missing links, attendees and quote', () => {

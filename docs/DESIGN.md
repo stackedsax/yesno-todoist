@@ -187,7 +187,7 @@ Verify every endpoint against https://developer.todoist.com/api/v1/ (list endpoi
 - `createTask({content, description, projectName, sectionName, labels, dueDate, dueString})` → task
 - `addComment(taskId, content)`, `closeTask(id)`, `updateTask(id, patch)`, `moveTask(id, {projectName, sectionName})`
 - `openTasks({projectNames})` → all open tasks in GR, ISC, Me, SG, Inbox, Waiting (paginated, cached for the run in memory)
-- Task descriptions always end with a machine line: `<!-- ta:{"key":"granola:not_xxx","q":"q_abc"} -->` so future runs can recognise their own tasks. (Todoist renders it as text; keep it on the last line, short.)
+- Task descriptions always end with a machine line so future runs can recognise their own tasks. Since 2026-12-09 it is a markdown link, `[yesno](https://yesno.insightsoftmax.com/#ta=<url-encoded JSON>)` (shown by Todoist as a small `yesno` link that opens the triage app; the JSON `{"key":"granola:not_xxx","q":"q_abc"}` rides in the fragment, with `(`, `)`, `'`, `!`, `*` percent-encoded so the link cannot end early). The older `<!-- ta:{…} -->` HTML-comment form showed up as literal text in Todoist; `parseMachineLine` still reads it and `withMachineLine` replaces it. Keep it on the last line.
 - Labels: `meeting`, `from-email`, `from-slack`, `waiting`, `check`. Create labels lazily if the API requires existing labels (verify).
 
 ## Claude client
@@ -215,7 +215,7 @@ Meeting: <title> · <Wed 24 Sep>
 [Open in Granola](<url>)  ·  [Fireflies](<ff url>?t=<sec>)   ← only links that exist
 Attendees: <names, max 8>
 > <quote>
-<!-- ta:{…} -->
+[yesno](https://yesno.insightsoftmax.com/#ta=…)
 ```
 
 ## Waiting pipeline
@@ -257,7 +257,7 @@ Attendees: <names, max 8>
 - Keep the entrypoint name and behaviour (task with subject + `@starred`, unstar after).
 - Do not throw on one failed message: log, leave it starred, continue.
 - Gmail link: `https://mail.google.com/mail/?authuser=<Session.getEffectiveUser().getEmail()>#all/<messageId>`.
-- Add the machine line `<!-- ta:{"key":"gmail-star:<messageId>"} -->`.
+- Add the machine line for key `gmail-star:<messageId>` (`Todoist.withMachineLine`).
 - Fix the currently failing test in `__tests__/Code.test.js` if it's a test bug; if it's a code bug, fix the code.
 
 ## Removed

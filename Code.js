@@ -3,7 +3,7 @@
  *
  * Every minute: each starred message becomes an Inbox task "<subject> @starred" whose
  * description links back to the email, carries a cleaned copy of the body and ends with the
- * machine line <!-- ta:{"key":"gmail-star:<messageId>"} -->. The message is unstarred only after
+ * machine line for key gmail-star:<messageId> (see Todoist.machineLine). The message is unstarred only after
  * its task exists. One failing message is logged and left starred (retried next minute); it never
  * aborts the rest of the run.
  *
@@ -167,17 +167,9 @@ function createTrigger() {
   console.log('Trigger created successfully - will run every minute');
 }
 
+/** Readable body of a starred message (plain text; HTML-only or HTML-in-plain messages are converted). */
 function extractCleanBodySimple(message) {
-  if (!message || typeof message.getPlainBody !== 'function') return '';
-
-  const plain = message.getPlainBody();
-  if (plain && plain.trim().length > 20) return plain;
-
-  let html = message.getBody() || '';
-  html = html.replace(/<style[\s\S]*?<\/style>/gi, '');
-  html = html.replace(/<script[\s\S]*?<\/script>/gi, '');
-  html = html.replace(/<\/?[^>]+(>|$)/g, '');  // strip tags
-  return html.replace(/\s+/g, ' ').trim().slice(0, 3000);
+  return Util.messageText(message);
 }
 
 function walkHtmlAndExtract(element) {

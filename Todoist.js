@@ -19,7 +19,12 @@ const Todoist = {
   BASE: 'https://api.todoist.com/api/v1',
   PAGE_LIMIT: 200,
   CACHE_TTL_S: 6 * 3600,
-  MACHINE_RE_: /<!--\s*ta:(\{.*?\})\s*-->/g,
+  /** Machine line, link form: the last line is `[yesno](<MACHINE_URL>#ta=<url-encoded JSON>)`. */
+  MACHINE_URL: 'https://yesno.insightsoftmax.com/',
+  MACHINE_TEXT: 'yesno',
+  MACHINE_RE_: /\[[^\]\n]*\]\(https?:\/\/[^\s)#]*#ta=([^\s)]+)\)/g,
+  /** Older HTML-comment form, still recognised (and replaced) on tasks created before 2026-12-09. */
+  MACHINE_COMMENT_RE_: /<!--\s*ta:(\{.*?\})\s*-->/g,
   LABELS: ['meeting', 'from-email', 'from-slack', 'waiting', 'check'],
 
   mem_: { projects: null, sections: {}, openTasks: {}, labels: null, completed: null },
@@ -412,25 +417,47 @@ const Todoist = {
 
   // ---------------------------------------------------------------- machine line
 
-  /** '<!-- ta:{"key":…} -->' (compact JSON; "--" escaped so the comment cannot terminate early). */
+  /**
+   * `[yesno](https://yesno.insightsoftmax.com/#ta=%7B%22key%22…%7D)`: a markdown link, because Todoist
+   * shows HTML comments as text. The link opens the triage app; the JSON rides in the fragment so no
+   * server sees it. "(" and ")" are encoded too so the markdown link cannot end early.
+   */
   machineLine(obj) {
-    const json = JSON.stringify(obj || {}).replace(/--/g, '-\\u002d').replace(/>/g, '\\u003e');
-    return '<!-- ta:' + json + ' -->';
+    const enc = encodeURIComponent(JSON.stringify(obj || {})).replace(/[()!'*]/g, function (c) {
+      return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+    });
+    return '[' + Todoist.MACHINE_TEXT + '](' + Todoist.MACHINE_URL + '#ta=' + enc + ')';
+  },
+
+  /** Every machine line in a description (either form) as {index, json}. */
+  machineMatches_(description) {
+    const out = [];
+    [Todoist.MACHINE_RE_, Todoist.MACHINE_COMMENT_RE_].forEach(function (src, n) {
+      const re = new RegExp(src.source, 'g');
+      let m;
+      while ((m = re.exec(description)) !== null) {
+        let json = m[1];
+        if (n === 0) { try { json = decodeURIComponent(json); } catch (e) { json = ''; } }
+        out.push({ index: m.index, json: json });
+      }
+    });
+    return out.sort(function (a, b) { return a.index - b.index; });
   },
 
   /** Parse the last machine line in a description, or null. */
   parseMachineLine(description) {
     if (!description) return null;
-    const re = new RegExp(Todoist.MACHINE_RE_.source, 'g');
-    let m, last = null;
-    while ((m = re.exec(String(description))) !== null) last = m[1];
-    if (!last) return null;
-    return Util.parseJson(last, null);
+    const all = Todoist.machineMatches_(String(description));
+    if (!all.length) return null;
+    return Util.parseJson(all[all.length - 1].json, null);
   },
 
-  /** Description with any machine line removed and `obj`'s machine line appended as the last line. */
+  /** Description with any machine line (either form) removed and `obj`'s machine line appended as the last line. */
   withMachineLine(description, obj) {
-    const body = String(description || '').replace(new RegExp(Todoist.MACHINE_RE_.source, 'g'), '').replace(/\s+$/, '');
+    const body = String(description || '')
+      .replace(new RegExp(Todoist.MACHINE_RE_.source, 'g'), '')
+      .replace(new RegExp(Todoist.MACHINE_COMMENT_RE_.source, 'g'), '')
+      .replace(/\s+$/, '');
     return (body ? body + '\n' : '') + Todoist.machineLine(obj);
   }
 };

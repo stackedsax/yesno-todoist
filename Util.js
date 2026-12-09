@@ -145,6 +145,43 @@ const Util = {
   },
 
   /** Truncate to n chars, appending an ellipsis when cut. */
+  /** True when a "plain" body is really HTML (some senders put markup in the text/plain part). */
+  looksLikeHtml(s) {
+    const str = String(s || '');
+    if (/^\s*<(!doctype|html|head|body)\b/i.test(str)) return true;
+    return /<(style|table|div|span|p|br|meta|a)\b[^>]*>/i.test(str) && (str.match(/<[a-z!/][^>]*>/gi) || []).length >= 3;
+  },
+
+  /** Rough HTML -> text: drops <style>/<script>/<head>, keeps line breaks for block ends, unescapes entities. */
+  htmlToText(html) {
+    return String(html || '')
+      .replace(/<(script|style|head|title)[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|tr|h\d|blockquote|section|table)>/gi, '\n')
+      .replace(/<\/?(a|b|strong|i|em|u|span|font|code|small|sup|sub)\b[^>]*>/gi, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '\'').replace(/&amp;/g, '&')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/ *\n */g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  },
+
+  /**
+   * Readable text of a GmailMessage: the plain body, converted when it is really HTML, else the HTML body
+   * converted. Empty string when the message has neither.
+   */
+  messageText(message) {
+    if (!message || typeof message.getPlainBody !== 'function') return '';
+    let plain = String(message.getPlainBody() || '');
+    if (Util.looksLikeHtml(plain)) plain = Util.htmlToText(plain);
+    if (plain.trim().length > 20) return plain;
+    const html = typeof message.getBody === 'function' ? String(message.getBody() || '') : '';
+    const fromHtml = html ? Util.htmlToText(html) : '';
+    return fromHtml.trim().length > plain.trim().length ? fromHtml : plain;
+  },
+
   truncate(s, n) {
     const str = String(s === null || s === undefined ? '' : s);
     return str.length <= n ? str : str.slice(0, Math.max(0, n - 1)) + '…';

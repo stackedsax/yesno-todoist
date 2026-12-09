@@ -190,7 +190,7 @@ const Inbox = {
         cc: m.getCc() || '',
         subject: m.getSubject() || '',
         date: m.getDate(),
-        text: Util.truncate(m.getPlainBody() || '', Inbox.MESSAGE_CHARS)
+        text: Util.truncate(Util.messageText(m), Inbox.MESSAGE_CHARS)
       };
     });
     const header = function (name) {
@@ -385,7 +385,7 @@ const Inbox = {
    * Email: <subject> · <sender> · <Thu 24 Sep>
    * [Open in Gmail](<link>)
    * > <quote>
-   * <!-- ta:{"key":"gmail:<threadId>","q":"q_…"} -->
+   * [yesno](…#ta=<{"key":"gmail:<threadId>","q":"q_…"} url-encoded>)
    */
   description(info, item, qid) {
     const lines = ['Email: ' + (info.subject || '(no subject)') + ' · ' + Inbox.senderName_(info) + ' · ' + Util.formatDay(info.lastDate)];

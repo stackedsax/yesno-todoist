@@ -31,7 +31,7 @@ Guarantees:
   - Sections are read live from Todoist and are never created automatically.
 - **No duplicates.**
   - A ledger in the state sheet records every source item it has processed.
-  - Every task description ends with a machine line such as `<!-- ta:{"key":"granola:not_…"} -->`.
+  - Every task description ends with a machine line: a small `yesno` link to the triage app whose URL fragment carries the source key, such as `[yesno](https://yesno.insightsoftmax.com/#ta=<url-encoded JSON>)`. (Tasks made before 2026-12-09 carry the older `<!-- ta:{…} -->` comment form, which is still recognised.)
   - Each new item is compared with your open tasks. A likely duplicate goes to triage, where you can press `u` if it isn't one.
 - **Nothing is skipped silently.** Job runs are recorded in the `runs` tab, and the summary check flags meetings that have no notes.
 

@@ -143,7 +143,7 @@ describe('Waiting.create', () => {
     expect(call.description).toContain('Then: GR › Tech Projects');
     expect(call.description).toContain('> I will write up a walkthrough');
     const lines = call.description.split('\n');
-    expect(lines[lines.length - 1]).toMatch(/^<!-- ta:\{.*\} -->$/);
+    expect(lines[lines.length - 1]).toMatch(/^\[yesno\]\(https:\/\/yesno\.insightsoftmax\.com\/#ta=[^)]+\)$/);
     expect(ctx.Todoist.parseMachineLine(call.description)).toEqual({
       key: 'granola:not_sync0924', q: 'q_111', dest: 'GR/Tech Projects', owner: 'Mihailo Marinkovic',
       email: 'mihailo.marinkovic@gr-oss.io', since: TODAY, sinceAt: NOW.toISOString()

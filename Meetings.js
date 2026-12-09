@@ -482,7 +482,7 @@ const Meetings = {
    *   [Open in Granola](<url>)  ·  [Fireflies](<ff url>?t=<sec>)     (only links that exist)
    *   Attendees: <names, max 8>
    *   > <quote>
-   *   <!-- ta:{"key":"granola:not_xxx","q":"q_abc"} -->
+   *   [yesno](…#ta=<{"key":"granola:not_xxx","q":"q_abc"} url-encoded>)
    * @param {Object} m Meeting
    * @param {Object} item extracted item (quote, timestampSec)
    * @param {{q?: string}} [extra] machine-line fields

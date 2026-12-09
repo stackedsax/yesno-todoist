@@ -354,7 +354,7 @@ describe('Integration: runMeetings end to end', () => {
       '[Open in Granola](https://notes.granola.ai/d/' + NOTE_ID + ')',
       'Attendees: Miro Knejp, Mihailo Marinkovic, Alex Blundell',
       '> I\'ll send you the design doc for the C++ rewrite by tomorrow.',
-      '<!-- ta:{"key":"' + NOTE_KEY + '","q":"' + qid + '"} -->'
+      w.ctx.Todoist.machineLine({ key: NOTE_KEY, q: qid })
     ]);
     expect(w.ctx.Todoist.parseMachineLine(body.description)).toEqual({ key: NOTE_KEY, q: qid });
     // Label created lazily because it did not exist.
@@ -438,7 +438,7 @@ describe('Integration: triage web app', () => {
       key: NOTE_KEY, q: item.id, dest: 'GR/Tech Projects', owner: 'Mihailo Marinkovic',
       email: 'mihailo.marinkovic@gresearch.co.uk', since: '2026-09-25'
     });
-    expect(body.description.split('\n').pop()).toMatch(/^<!-- ta:\{.*\} -->$/);
+    expect(body.description.split('\n').pop()).toMatch(/^\[yesno\]\(https:\/\/yesno\.insightsoftmax\.com\/#ta=[^)]+\)$/);
     expect(body.description).toContain('Waiting on: Mihailo Marinkovic <mihailo.marinkovic@gresearch.co.uk>');
     expect(reqs.filter(c => c.method === 'POST' && c.url === TODOIST + '/labels').map(c => c.json.name)).toEqual(['waiting']);
 

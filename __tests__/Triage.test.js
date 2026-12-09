@@ -7,7 +7,6 @@ const BASE = 'https://api.todoist.com/api/v1';
 const FILES = ['Config.js', 'Util.js', 'Http.js', 'Store.js', 'Todoist.js', 'Route.js', 'Waiting.js', 'Triage.js'];
 const NOW = new Date('2026-09-28T17:00:00Z'); // Mon 10:00 America/Los_Angeles
 const PROPS = { TODOIST_API_TOKEN: 't', ANTHROPIC_API_KEY: 'k', CLAUDE_MODEL: 'claude-test', GRANOLA_API_KEY: 'grn' };
-const MACHINE_RE = /<!-- ta:(.*) -->/;
 
 const PROJECTS = [
   { id: 'p_inbox', name: 'Inbox', inbox_project: true },
@@ -158,7 +157,7 @@ function setup(opts) {
 
 const calls = (ctx, method, re) => ctx.__mocks.UrlFetchApp.__calls.filter(c => c.method.toLowerCase() === method.toLowerCase() && re.test(c.url));
 const feedback = (ctx, type) => ctx.Store.feedbackRecent(100, type);
-const machine = desc => JSON.parse((desc.match(MACHINE_RE) || [])[1] || 'null');
+const machine = desc => { const m = /#ta=([^)\s]+)\)/.exec(desc || ''); return m ? JSON.parse(decodeURIComponent(m[1])) : null; };
 
 // ------------------------------------------------------------------ doGet
 

@@ -341,34 +341,46 @@ describe('tasks', () => {
 });
 
 describe('machine line', () => {
-  test('machineLine / parseMachineLine round trip', () => {
+  test('machineLine is a markdown link to the triage app with the JSON url-encoded in the fragment', () => {
     const { T } = setup();
     const line = T.machineLine({ key: 'granola:not_xxx', q: 'q_abc' });
-    expect(line).toBe('<!-- ta:{"key":"granola:not_xxx","q":"q_abc"} -->');
+    expect(line).toBe('[yesno](https://yesno.insightsoftmax.com/#ta=%7B%22key%22%3A%22granola%3Anot_xxx%22%2C%22q%22%3A%22q_abc%22%7D)');
     const desc = 'Meeting: Sync · Thu 24 Sep\n> quote\n' + line;
     expect(T.parseMachineLine(desc)).toEqual({ key: 'granola:not_xxx', q: 'q_abc' });
   });
 
-  test('nested objects, "--" and ">" in values cannot break the comment', () => {
+  test('parentheses, quotes, "--" and ">" in values cannot end the link early', () => {
     const { T } = setup();
-    const obj = { key: 'k', dest: 'ISC/Reach Out', owner: 'a -- b -> c', nested: { x: 1 } };
+    const obj = { key: 'k', dest: 'ISC/Reach Out (west)', owner: 'a -- b -> c \'d\' *e* !f', nested: { x: 1 } };
     const line = T.machineLine(obj);
-    expect(line.slice(4, -4)).not.toMatch(/--/);
-    expect(T.parseMachineLine('text\n' + line)).toEqual(obj);
+    expect(line).toMatch(/^\[yesno\]\([^()]+\)$/);
+    expect(T.parseMachineLine('text\n' + line + '\nmore')).toEqual(obj);
   });
 
-  test('parse returns null for missing/invalid and picks the last line', () => {
+  test('still parses the older HTML-comment form', () => {
+    const { T } = setup();
+    expect(T.parseMachineLine('x\n<!-- ta:{"key":"gmail-star:m7"} -->')).toEqual({ key: 'gmail-star:m7' });
+    expect(T.parseMachineLine('<!-- ta:{"key":"a"} -->\n<!-- ta:{"key":"b"} -->')).toEqual({ key: 'b' });
+    // Mixed: the later line wins whichever form it is.
+    expect(T.parseMachineLine(T.machineLine({ key: 'new' }) + '\n<!-- ta:{"key":"old"} -->')).toEqual({ key: 'old' });
+    expect(T.parseMachineLine('<!-- ta:{"key":"old"} -->\n' + T.machineLine({ key: 'new' }))).toEqual({ key: 'new' });
+  });
+
+  test('parse returns null for missing/invalid', () => {
     const { T } = setup();
     expect(T.parseMachineLine(null)).toBeNull();
     expect(T.parseMachineLine('no line')).toBeNull();
     expect(T.parseMachineLine('<!-- ta:{bad} -->')).toBeNull();
-    expect(T.parseMachineLine('<!-- ta:{"key":"a"} -->\n<!-- ta:{"key":"b"} -->')).toEqual({ key: 'b' });
+    expect(T.parseMachineLine('[yesno](https://yesno.insightsoftmax.com/#ta=%7Bbad)')).toBeNull();
+    expect(T.parseMachineLine('[Open in Gmail](https://mail.google.com/mail/#all/abc)')).toBeNull();
   });
 
-  test('withMachineLine replaces any existing line and keeps it last', () => {
+  test('withMachineLine replaces an existing line of either form and keeps it last', () => {
     const { T } = setup();
-    const d = T.withMachineLine('Body\n<!-- ta:{"key":"old"} -->\n', { key: 'new' });
-    expect(d).toBe('Body\n<!-- ta:{"key":"new"} -->');
-    expect(T.withMachineLine('', { key: 'x' })).toBe('<!-- ta:{"key":"x"} -->');
+    expect(T.withMachineLine('Body\n<!-- ta:{"key":"old"} -->\n', { key: 'new' })).toBe('Body\n' + T.machineLine({ key: 'new' }));
+    expect(T.withMachineLine('Body\n' + T.machineLine({ key: 'old' }) + '\n', { key: 'new' })).toBe('Body\n' + T.machineLine({ key: 'new' }));
+    expect(T.withMachineLine('', { key: 'x' })).toBe(T.machineLine({ key: 'x' }));
+    expect(T.withMachineLine('[Open in Gmail](https://mail.google.com/mail/#all/abc)', { key: 'x' }))
+      .toBe('[Open in Gmail](https://mail.google.com/mail/#all/abc)\n' + T.machineLine({ key: 'x' }));
   });
 });

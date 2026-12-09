@@ -222,6 +222,24 @@ describe('Util', () => {
     expect(u.parseEmail('')).toBeNull();
   });
 
+  test('looksLikeHtml / htmlToText / messageText', () => {
+    const u = load().Util;
+    expect(u.looksLikeHtml('Hi Alex, see you at 3 < 4 pm')).toBe(false);
+    expect(u.looksLikeHtml('<!DOCTYPE html> <html> <head lang="en"> <meta charset="utf-8">')).toBe(true);
+    expect(u.looksLikeHtml('<div><p>Hello</p><br></div>')).toBe(true);
+    expect(u.looksLikeHtml('one <b>bold</b> word')).toBe(false);
+    expect(u.htmlToText('<head><style>.p{display:none}</style></head><body><!-- c --><p>Hi&nbsp;Alex,</p><div>Line <a href="x">two</a></div><br>three</body>'))
+      .toBe('Hi Alex,\nLine two\n\nthree');
+    const htmlInPlain = { getPlainBody: () => '<html><body><p>Can you forward the doc?</p><p>Thanks</p></body></html>', getBody: () => '<p>never used</p>' };
+    expect(u.messageText(htmlInPlain)).toBe('Can you forward the doc?\nThanks');
+    const shortPlain = { getPlainBody: () => 'Short', getBody: () => '<p>The real body is in the HTML part only</p>' };
+    expect(u.messageText(shortPlain)).toBe('The real body is in the HTML part only');
+    const shortBoth = { getPlainBody: () => 'Short', getBody: () => '<p>Hi</p>' };
+    expect(u.messageText(shortBoth)).toBe('Short');
+    expect(u.messageText({ getPlainBody: () => 'A plain body that is long enough to keep' })).toBe('A plain body that is long enough to keep');
+    expect(u.messageText(null)).toBe('');
+  });
+
   test('chunk / uniq / parseJson / sleep', () => {
     const ctx = load();
     const u = ctx.Util;

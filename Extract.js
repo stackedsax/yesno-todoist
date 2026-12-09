@@ -747,7 +747,7 @@ const Extract = {
         messages: t.getMessages().map(function (msg) {
           return {
             from: msg.getFrom(), to: msg.getTo ? msg.getTo() : '', cc: msg.getCc ? msg.getCc() : '',
-            date: msg.getDate ? msg.getDate() : null, text: msg.getPlainBody ? msg.getPlainBody() : ''
+            date: msg.getDate ? msg.getDate() : null, text: Util.messageText(msg)
           };
         })
       };
@@ -776,12 +776,7 @@ const Extract = {
     return s.split('\n').filter(function (l) { return !/^\s*>/.test(l); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   },
 
-  htmlToText_(html) {
-    return String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(p|div|li|tr|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '\'').replace(/&amp;/g, '&')
-      .replace(/[ \t]+/g, ' ');
-  },
+  htmlToText_(html) { return Util.htmlToText(html); },
 
   /** Slack mrkdwn -> plain: <@ME> -> @Alex Scammon, <@U…> -> @name, <url|label> -> label. */
   slackText_(text, o) {

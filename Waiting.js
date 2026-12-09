@@ -302,7 +302,7 @@ const Waiting = {
           if (!relevant) return;
           out.push({
             source: 'gmail', date: date, from: from, title: msg.getSubject() || '',
-            text: Util.truncate(msg.getPlainBody() || '', Waiting.EVIDENCE_TEXT), link: link
+            text: Util.truncate(Util.messageText(msg), Waiting.EVIDENCE_TEXT), link: link
           });
         });
       });
