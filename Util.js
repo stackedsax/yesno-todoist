@@ -155,6 +155,7 @@ const Util = {
   /** Rough HTML -> text: drops <style>/<script>/<head>, keeps line breaks for block ends, unescapes entities. */
   htmlToText(html) {
     return String(html || '')
+      .replace(/\r\n?/g, '\n')
       .replace(/<(script|style|head|title)[\s\S]*?<\/\1>/gi, ' ')
       .replace(/<!--[\s\S]*?-->/g, ' ')
       .replace(/<br\s*\/?>/gi, '\n')
@@ -162,7 +163,7 @@ const Util = {
       .replace(/<\/?(a|b|strong|i|em|u|span|font|code|small|sup|sub)\b[^>]*>/gi, '')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '\'').replace(/&amp;/g, '&')
-      .replace(/[ \t]+/g, ' ')
+      .replace(/[ \t\u00a0\u200b]+/g, ' ')
       .replace(/ *\n */g, '\n')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
